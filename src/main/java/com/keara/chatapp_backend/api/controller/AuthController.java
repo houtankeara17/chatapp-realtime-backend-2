@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -114,6 +115,31 @@ public class AuthController {
                         .build()
         );
     }
+
+    // ✅ Get single user by ID safely
+    @GetMapping("/users/{id}")
+    public ResponseEntity<PayloadApi<UserDTO>> getUserById(@PathVariable Long id) {
+        return userRepo.findById(id)
+                .map(user -> ResponseEntity.ok(
+                        PayloadApi.<UserDTO>builder()
+                                .success(true)
+                                .code(200)
+                                .message("Fetched user")
+                                .error(null)
+                                .payload(mapper.toUserDTO(user))
+                                .build()
+                ))
+                .orElseGet(() -> ResponseEntity.status(404).body(
+                        PayloadApi.<UserDTO>builder()
+                                .success(false)
+                                .code(404)
+                                .message("User not found")
+                                .error("user_not_found")
+                                .payload(null)
+                                .build()
+                ));
+    }
+
 
     @GetMapping("/me")
     public ResponseEntity<PayloadApi<UserDTO>> me(@RequestHeader("Authorization") String authHeader) {

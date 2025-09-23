@@ -22,5 +22,7 @@ public class ChatMessage {
 
     @ManyToOne(fetch = FetchType.LAZY)
     private User receiver;
+
+    private boolean read = false;
 }
 
